@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "model_params": {
+    "width": 96,
+    "depth": 1,
+    "history": 1,
+    "initial_scale": 1e-5
+  },
+  "architecture": "NeDO (frontier-nedo), 113380 parameters",
+  "scenarios": ["seal_oring", "seal_lip", "seal_door"],
+  "run": "seals",
+  "description": "O-ring in a groove, lip seal and hollow door seal compressed by a plate in load steps.",
+  "training": "energy only (no data); muon optimiser, iteration budgets [10, 20, 30], checkpoint at step 27500 of 30000",
+  "example": "industrial/seal_oring",
+  "source": {
+    "checkpoint": "last.pt",
+    "sha256": "a121aee758e70c754e885091afeab11c93caa4389957085cd5a5c3d9caac5bc8",
+    "git_sha": null,
+    "frontier_train_version": "0.9.6"
+  },
+  "eval": {
+    "eval/oring-3.53mm-25pct/residual_ratio": 0.03580115024759164,
+    "eval/oring-3.53mm-25pct/residual_ratio_p90": 0.0784563085541816,
+    "eval/oring-3.53mm-25pct/steps_completed": 60.0,
+    "eval/oring-3.53mm-25pct/obstacle_penetrations": 0.0,
+    "eval/oring-3.53mm-12pct/residual_ratio": 0.06187400905798032,
+    "eval/oring-3.53mm-12pct/residual_ratio_p90": 0.6097634212248095,
+    "eval/oring-3.53mm-12pct/steps_completed": 60.0,
+    "eval/oring-3.53mm-12pct/obstacle_penetrations": 0.0,
+    "eval/lip-seal/residual_ratio": 0.043073688971519586,
+    "eval/lip-seal/residual_ratio_p90": 0.066256948205057,
+    "eval/lip-seal/steps_completed": 60.0,
+    "eval/lip-seal/obstacle_penetrations": 0.0,
+    "eval/door-seal/residual_ratio": 0.09117472115355266,
+    "eval/door-seal/residual_ratio_p90": 1.9830262723029912,
+    "eval/door-seal/steps_completed": 60.0,
+    "eval/door-seal/obstacle_penetrations": 0.0,
+    "eval/residual_ratio": 0.05798089235766105
+  }
+}

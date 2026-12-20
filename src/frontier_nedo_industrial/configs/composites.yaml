@@ -1,0 +1,50 @@
+# Learned iterative solver for forming woven composite reinforcements (no dataset: energy only)
+task: learned_solver
+name: composites
+description: Punch forming of woven blanks over a hemisphere, a double dome and a battery-cover tool.
+scenarios:
+  - {name: industrial/drape_hemisphere, weight: 1.0, params: {steps: 60}}
+  - {name: industrial/drape_double_dome, weight: 1.0, params: {steps: 60}}
+  - {name: industrial/drape_battery_cover, weight: 1.0, params: {steps: 60}}
+network: {width: 96, depth: 1, history: 1}
+train:
+  steps: 30000
+  batch_size: 8
+  pool_size: 16
+  lr: 3.0e-4
+  warmup_steps: 500
+  iteration_budgets: [10, 20, 30]
+  horizons: [1, 2, 4, 8, 16, 32, 60]
+  horizon_unlock_steps: 2000
+  contact_ramp_steps: 5000
+  eval_every: 5000
+  save_every: 2500
+  max_minutes: 140
+  out_dir: runs/industrial/composites
+eval:
+  cases:
+    - name: hemisphere-0deg
+      scenario: industrial/drape_hemisphere
+      params: {steps: 60, punch_diameter: 0.1, blank_size: 0.26, resolution: 30, die_clearance: 0.005, depth_ratio: 0.8, areal_density: 0.4, k_fibre: 1.0e+4, k_shear: 1.0, lock_angle_deg: 55, orientation_deg: 0, bending: 1.0e-4, friction: 0.2, holder_pressure: 3000, holder_stiffness: 3.0e+7}
+      steps: 60
+      iterations: 20
+      reference: false
+    - name: hemisphere-45deg
+      scenario: industrial/drape_hemisphere
+      params: {steps: 60, punch_diameter: 0.1, blank_size: 0.26, resolution: 30, die_clearance: 0.005, depth_ratio: 0.8, areal_density: 0.4, k_fibre: 1.0e+4, k_shear: 1.0, lock_angle_deg: 55, orientation_deg: 45, bending: 1.0e-4, friction: 0.2, holder_pressure: 3000, holder_stiffness: 3.0e+7}
+      steps: 60
+      iterations: 20
+      reference: false
+    - name: double-dome
+      scenario: industrial/drape_double_dome
+      params: {steps: 60, dome_diameter: 0.08, dome_spacing: 0.08, neck_ratio: 0.7, blank_size: 0.30, resolution: 32, die_clearance: 0.005, depth_ratio: 0.75, areal_density: 0.4, k_fibre: 1.0e+4, k_shear: 1.0, lock_angle_deg: 55, orientation_deg: 0, bending: 1.0e-4, friction: 0.2, holder_pressure: 3000, holder_stiffness: 3.0e+7}
+      steps: 60
+      iterations: 20
+      reference: false
+    - name: battery-cover
+      scenario: industrial/drape_battery_cover
+      params: {steps: 60, cover_length: 0.30, cover_width: 0.20, corner_radius: 0.015, blank_size: 0.42, resolution: 32, die_clearance: 0.005, depth_ratio: 0.6, areal_density: 0.4, k_fibre: 1.0e+4, k_shear: 1.0, lock_angle_deg: 55, orientation_deg: 0, bending: 1.0e-4, friction: 0.2, holder_pressure: 3000, holder_stiffness: 3.0e+7}
+      steps: 60
+      iterations: 20
+      reference: false
+logging: {project: Composite draping}

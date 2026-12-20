@@ -1,0 +1,50 @@
+# Learned iterative solver for elastomer seals (Mooney-Rivlin), trained on the energy alone
+task: learned_solver
+name: seals
+description: O-ring in a groove, lip seal and hollow door seal compressed by a plate in load steps.
+scenarios:
+  - {name: industrial/seal_oring, weight: 1.5, params: {steps: 60}}
+  - {name: industrial/seal_lip, weight: 1.0, params: {steps: 60}}
+  - {name: industrial/seal_door, weight: 1.0, params: {steps: 60}}
+network: {width: 96, depth: 1, history: 1, initial_scale: 1.0e-5}
+train:
+  steps: 30000
+  batch_size: 8
+  pool_size: 16
+  lr: 3.0e-4
+  warmup_steps: 500
+  iteration_budgets: [10, 20, 30]
+  horizons: [1, 2, 4, 8, 16, 32, 60]
+  horizon_unlock_steps: 2000
+  contact_ramp_steps: 5000
+  eval_every: 5000
+  save_every: 2500
+  max_minutes: 140
+  out_dir: runs/industrial/seals
+eval:
+  cases:
+    - name: oring-3.53mm-25pct
+      scenario: industrial/seal_oring
+      params: {steps: 60, cross_section: 0.00353, resolution: 10, groove_ratio: 1.4, squeeze: 0.25, c10: 7.4e+5, c01_ratio: 0.25, kappa_ratio: 50, friction: 0.2, fluid_pressure: 1.0e+6}
+      steps: 60
+      iterations: 20
+      reference: false
+    - name: oring-3.53mm-12pct
+      scenario: industrial/seal_oring
+      params: {steps: 60, cross_section: 0.00353, resolution: 10, groove_ratio: 1.4, squeeze: 0.12, c10: 7.4e+5, c01_ratio: 0.25, kappa_ratio: 50, friction: 0.2, fluid_pressure: 1.0e+6}
+      steps: 60
+      iterations: 20
+      reference: false
+    - name: lip-seal
+      scenario: industrial/seal_lip
+      params: {steps: 60, base_width: 0.005, base_height: 0.0025, lip_thickness: 0.001, lip_length: 0.004, lip_angle_deg: 40, resolution: 3, squeeze: 0.25, c10: 5.0e+5, c01_ratio: 0.25, kappa_ratio: 50, friction: 0.3, fluid_pressure: 2.0e+5}
+      steps: 60
+      iterations: 20
+      reference: false
+    - name: door-seal
+      scenario: industrial/seal_door
+      params: {steps: 60, bulb_diameter: 0.012, wall_thickness: 0.0015, base_height: 0.002, resolution: 3, squeeze: 0.3, c10: 3.0e+5, c01_ratio: 0.2, kappa_ratio: 50, friction: 0.3, fluid_pressure: 1.0e+5}
+      steps: 60
+      iterations: 20
+      reference: false
+logging: {project: Seal design}

@@ -1,0 +1,44 @@
+# Learned iterative solver for solar tracker tables at stow in wind (hybrid FSI, structural side)
+task: learned_solver
+name: industrial-tracker
+description: >-
+  Glass-glass tracker tables on a torsionally flexible tube, tilted to a stow angle, under
+  panel-method or stalled-plate wind pressure; trained on the energy alone. The plate is stiff,
+  so expect the Newton reference or a fallback to be needed.
+scenarios:
+- {name: industrial/solar_tracker, weight: 2.0}
+- {name: industrial/sail_panel, weight: 0.5}
+network: {width: 96, depth: 1, history: 1}
+train:
+  steps: 20000
+  batch_size: 8
+  pool_size: 16
+  lr: 0.0003
+  warmup_steps: 500
+  iteration_budgets: [10, 20, 30]
+  horizons: [1, 2, 3, 6]
+  horizon_unlock_steps: 2000
+  contact_ramp_steps: 4000
+  eval_every: 5000
+  save_every: 2500
+  max_minutes: 100
+  out_dir: runs/industrial/tracker
+eval:
+  cases:
+  - name: tracker-stow-5deg
+    scenario: industrial/solar_tracker
+    params: {chord: 2.0, span: 4.0, resolution: 9, stow_deg: 5.0, wind_speed: 25.0,
+      torsional_stiffness: 3.0e4, plate_bending_stiffness: 1600.0, plate_tensile_stiffness: 4.5e8,
+      steps: 3, ramp_steps: 3}
+    steps: 3
+    iterations: 20
+    tolerance: 1.0e-3
+  - name: tracker-stow-30deg
+    scenario: industrial/solar_tracker
+    params: {chord: 2.0, span: 4.0, resolution: 9, stow_deg: 30.0, wind_speed: 25.0,
+      torsional_stiffness: 3.0e4, plate_bending_stiffness: 1600.0, plate_tensile_stiffness: 4.5e8,
+      steps: 3, ramp_steps: 3}
+    steps: 3
+    iterations: 20
+    tolerance: 1.0e-3
+logging: {project: Hybrid FSI}

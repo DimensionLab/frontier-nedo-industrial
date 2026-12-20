@@ -1,0 +1,50 @@
+# Learned iterative solver for drop tests of brittle parts (cohesive faces), trained on the energy alone
+task: learned_solver
+name: fracture
+description: Glass and alumina tiles dropped on a rigid floor or on a packaging foam pad.
+scenarios:
+  - {name: industrial/drop_glass, weight: 1.0, params: {steps: 80}}
+  - {name: industrial/drop_ceramic, weight: 1.0, params: {steps: 80}}
+  - {name: industrial/drop_glass_foam, weight: 1.0, params: {steps: 80}}
+network: {width: 96, depth: 1, history: 1, initial_scale: 1.0e-7}
+train:
+  steps: 30000
+  batch_size: 8
+  pool_size: 16
+  lr: 3.0e-4
+  warmup_steps: 500
+  iteration_budgets: [10, 20, 30]
+  horizons: [1, 2, 4, 8, 16, 32, 64, 80]
+  horizon_unlock_steps: 2000
+  contact_ramp_steps: 5000
+  eval_every: 5000
+  save_every: 2500
+  max_minutes: 140
+  out_dir: runs/industrial/fracture
+eval:
+  cases:
+    - name: glass-corner-1.5m
+      scenario: industrial/drop_glass
+      params: {steps: 80, length: 0.1, aspect: 0.6, thickness: 0.006, resolution: 9, drop_height: 1.5, tilt_x_deg: 15, tilt_y_deg: 25, strength: 3.0e+7, friction: 0.3}
+      steps: 80
+      iterations: 20
+      reference: false
+    - name: glass-flat-0.5m
+      scenario: industrial/drop_glass
+      params: {steps: 80, length: 0.1, aspect: 0.6, thickness: 0.006, resolution: 9, drop_height: 0.5, tilt_x_deg: 2, tilt_y_deg: 3, strength: 5.0e+7, friction: 0.3}
+      steps: 80
+      iterations: 20
+      reference: false
+    - name: ceramic-edge-1.0m
+      scenario: industrial/drop_ceramic
+      params: {steps: 80, young: 3.3e+11, length: 0.1, aspect: 0.6, thickness: 0.006, resolution: 9, drop_height: 1.0, tilt_x_deg: 0, tilt_y_deg: 25, strength: 3.0e+8, friction: 0.3}
+      steps: 80
+      iterations: 20
+      reference: false
+    - name: glass-on-foam-1.5m
+      scenario: industrial/drop_glass_foam
+      params: {steps: 80, length: 0.1, aspect: 0.6, thickness: 0.006, resolution: 9, drop_height: 1.5, tilt_x_deg: 15, tilt_y_deg: 25, strength: 3.0e+7, friction: 0.3, foam_thickness: 0.03, foam_young: 3.0e+6}
+      steps: 80
+      iterations: 20
+      reference: false
+logging: {project: Drop test fracture}

@@ -1,0 +1,32 @@
+# Learned iterative solver for membranes under wind pressure
+task: learned_solver
+name: industrial-membrane
+description: Quasi-static equilibrium of prestressed membranes under follower pressure from an aerodynamic
+  model; trained on the energy alone.
+scenarios:
+- {name: industrial/membrane_wind, weight: 2.0}
+- {name: cable_hang, weight: 0.5}
+network: {width: 96, depth: 1, history: 1}
+train:
+  steps: 20000
+  batch_size: 8
+  pool_size: 16
+  lr: 0.0003
+  warmup_steps: 500
+  iteration_budgets: [10, 20, 30]
+  horizons: [1, 2, 4, 8, 16, 32]
+  horizon_unlock_steps: 2000
+  contact_ramp_steps: 4000
+  eval_every: 5000
+  save_every: 2500
+  max_minutes: 100
+  out_dir: runs/industrial/membrane
+eval:
+  cases:
+  - name: membrane-wind-20ms
+    scenario: industrial/membrane_wind
+    params: {size_x: 3.0, aspect: 1.0, resolution: 20, tensile_stiffness: 6.0e5, prestretch: 0.005, wind_speed: 20.0,
+      incidence_deg: 45.0}
+    steps: 12
+    iterations: 20
+logging: {project: learned-solvers}

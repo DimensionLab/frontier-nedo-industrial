@@ -1,0 +1,61 @@
+# Learned iterative solver for stiff structures, magnetic actuators, busbars and wind-loaded membranes
+task: learned_solver
+name: industrial-structures-magnetics
+description: Quasi-static equilibrium of SIMP design domains, magneto-active actuators, relay blades, busbars and membranes under wind; trained on the energy alone.
+scenarios:
+  - {name: industrial/simp_cantilever, weight: 2.0}
+  - {name: industrial/mae_beam, weight: 1.0}
+  - {name: industrial/magnetic_rod, weight: 1.0}
+  - {name: industrial/relay_arm, weight: 1.0}
+  - {name: industrial/busbar_pair, weight: 1.0}
+  - {name: industrial/membrane_wind, weight: 1.5}
+  - {name: beam_sag, weight: 0.5}
+  - {name: cable_hang, weight: 0.5}
+network: {width: 96, depth: 1, history: 1}
+train:
+  steps: 30000
+  batch_size: 8
+  pool_size: 16
+  lr: 3.0e-4
+  warmup_steps: 500
+  iteration_budgets: [10, 20, 30]
+  horizons: [1, 2, 4, 8, 16, 32]
+  horizon_unlock_steps: 2000
+  contact_ramp_steps: 4000
+  eval_every: 5000
+  save_every: 2500
+  max_minutes: 150
+  out_dir: runs/industrial/industrial
+eval:
+  cases:
+    - name: simp-pla-bracket
+      scenario: industrial/simp_cantilever
+      params: {length: 0.12, aspect: 0.3333, depth: 0.1667, resolution: 25, young: 3.5e9, poisson: 0.36, volfrac: 0.5, sharpness: 4.0, load_y: 0.0, load_angle: 0.0, load: 200.0, ramp_steps: 2}
+      steps: 8
+      iterations: 20
+    - name: mae-beam-20mT
+      scenario: industrial/mae_beam
+      params: {length: 0.02, thickness_ratio: 0.2, width_ratio: 0.3, resolution: 21, shear_modulus: 3.03e5, poisson: 0.45, magnetisation: 1.02e5, field: 0.02, field_angle: 90.0}
+      steps: 16
+      iterations: 20
+    - name: magnetic-rod-steering
+      scenario: industrial/magnetic_rod
+      params: {length: 0.05, radius: 4.0e-4, segments: 30, young: 1.0e6, magnetisation: 1.0e5, magnetised_fraction: 0.3, field: 0.02, sweep_deg: 90.0}
+      steps: 16
+      iterations: 20
+    - name: relay-pull-in
+      scenario: industrial/relay_arm
+      params: {length: 0.02, thickness: 2.0e-4, segments: 28, armature_at: 0.6, air_gap: 5.0e-4, contact_gap: 0.7, overdrive: 2.0}
+      steps: 32
+      iterations: 20
+    - name: busbar-short-circuit
+      scenario: industrial/busbar_pair
+      params: {span: 1.0, distance: 0.1, segments: 40, current: 30000.0, direction: 1.0}
+      steps: 12
+      iterations: 20
+    - name: membrane-wind-20ms
+      scenario: industrial/membrane_wind
+      params: {size_x: 3.0, aspect: 1.0, resolution: 20, tensile_stiffness: 6.0e5, prestretch: 0.005, wind_speed: 20.0, incidence_deg: 45.0}
+      steps: 12
+      iterations: 20
+logging: {project: learned-solvers}

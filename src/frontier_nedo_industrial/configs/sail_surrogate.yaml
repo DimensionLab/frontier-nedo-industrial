@@ -1,0 +1,30 @@
+# Pressure surrogate for the sail panel (hybrid FSI): Transolver-lite on panel-method data.
+# Data: python -m frontier_nedo_industrial.fsi.dataset --out datasets/sail-panel-vlm
+# Train: python -m frontier_train train --config <this file> --data datasets/sail-panel-vlm
+# Package: python -m frontier_deploy package --checkpoint runs/sail-surrogate/best.pt --out sail-surrogate-pkg
+# Target: the pressure-jump coefficient dcp of every triangle (cell field, at face centroids),
+# conditioned on the incidence; inputs are face centroids and face normals.
+data:
+  path: ''
+  target_field: dcp
+  field_location: cell
+  cond_names: [incidence_deg]
+  point_features: [normals]
+  num_points: 1024
+  eval_num_points: 2048
+  batch_size: 8
+model:
+  name: transolver_lite
+  params: {dim: 96, depth: 4, heads: 4, slices: 32, mlp_ratio: 2, dropout: 0.0, n_freq: 8}
+optim: {lr: 1.0e-3, min_lr: 1.0e-5, weight_decay: 0.01, warmup_steps: 100, grad_clip: 1.0, schedule: cosine}
+loss: {p_weight: 1.0, cd_weight: 0.1}
+logging: {project: Hybrid FSI, run_name: sail-surrogate, topology_every: 0}
+train:
+  epochs: 60
+  seed: 0
+  device: auto
+  amp: false
+  out_dir: runs/sail-surrogate
+  resume: auto
+  val_every: 5
+  val_full_resolution: true

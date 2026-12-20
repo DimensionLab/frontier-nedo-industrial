@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "model_params": {
+    "width": 96,
+    "depth": 1,
+    "history": 1,
+    "initial_scale": 0.0001
+  },
+  "architecture": "NeDO (frontier-nedo), 113380 parameters",
+  "scenarios": ["drape_hemisphere", "drape_double_dome", "drape_battery_cover"],
+  "run": "composites",
+  "description": "Punch forming of woven blanks over a hemisphere, a double dome and a battery-cover tool.",
+  "training": "energy only (no data); muon optimiser, iteration budgets [10, 20, 30], checkpoint at step 27500 of 30000",
+  "example": "industrial/drape_double_dome",
+  "source": {
+    "checkpoint": "last.pt",
+    "sha256": "3d36c5d0adf176f830e11af98c3e879b53e2770ecb84e773b9e6a9f39b6cf14b",
+    "git_sha": null,
+    "frontier_train_version": "0.9.6"
+  },
+  "eval": {
+    "eval/hemisphere-0deg/residual_ratio": 0.018917916812672603,
+    "eval/hemisphere-0deg/residual_ratio_p90": 0.025003344959945516,
+    "eval/hemisphere-0deg/steps_completed": 60.0,
+    "eval/hemisphere-0deg/obstacle_penetrations": 0.0,
+    "eval/hemisphere-45deg/residual_ratio": 0.021496700408670747,
+    "eval/hemisphere-45deg/residual_ratio_p90": 0.02917309069210966,
+    "eval/hemisphere-45deg/steps_completed": 60.0,
+    "eval/hemisphere-45deg/obstacle_penetrations": 0.0,
+    "eval/double-dome/residual_ratio": 0.018403481443122274,
+    "eval/double-dome/residual_ratio_p90": 0.03323245808822874,
+    "eval/double-dome/steps_completed": 60.0,
+    "eval/double-dome/obstacle_penetrations": 0.0,
+    "eval/battery-cover/residual_ratio": 0.04239774287730468,
+    "eval/battery-cover/residual_ratio_p90": 0.050311940529481944,
+    "eval/battery-cover/steps_completed": 60.0,
+    "eval/battery-cover/obstacle_penetrations": 0.0,
+    "eval/residual_ratio": 0.025303960385442574
+  }
+}

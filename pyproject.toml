@@ -1,0 +1,47 @@
+[project]
+name = "frontier-nedo-industrial"
+version = "0.1.0"
+license = "Apache-2.0"
+description = "Industrial problems for learned iterative solvers: composites draping, seals, fracture, structures, magnetics, membranes and hybrid fluid-structure interaction"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+# The Frontier SDK (`frontier.solvers`) comes with the Frontier runtime this extension is
+# installed into (see frontier-nedo). `python -m frontier_plugins` checks the API range.
+dependencies = [
+  "frontier-nedo>=0.1,<0.2",
+  "frontier-plugins>=1,<2",
+  "numpy>=1.26",
+  "pyyaml>=6",
+  "scipy>=1.13",
+  "torch>=2.4",
+]
+
+[project.optional-dependencies]
+# writing the surrogate's training data in the Frontier dataset format, and running a
+# packaged surrogate; both come with every Frontier runtime
+fsi = ["frontier-data", "frontier-deploy"]
+
+[project.urls]
+Source = "https://github.com/DimensionLab/frontier-nedo-industrial"
+
+[project.entry-points."frontier.plugins"]
+frontier-nedo-industrial = "frontier_nedo_industrial"
+
+[project.entry-points."frontier.problems"]
+industrial = "frontier_nedo_industrial.scenarios:PROBLEMS"
+
+[project.entry-points."frontier.examples"]
+industrial = "frontier_nedo_industrial.examples:examples"
+
+[build-system]
+requires = ["uv_build>=0.8.9,<0.9.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "UP", "B", "SIM", "I"]
+
+[tool.pytest.ini_options]
+markers = ["slow: takes tens of seconds on a CPU"]
